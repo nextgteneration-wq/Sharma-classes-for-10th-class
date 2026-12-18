@@ -1,0 +1,636 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Private student account profile storing board, medium, subjects, completed chapters, favorite chapters, and last visited study position.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "board": {
+          "type": "string",
+          "enum": ["cbse", "up", "bihar", "mp", "rbse", "maharashtra"]
+        },
+        "medium": {
+          "type": "string",
+          "enum": ["en", "hi"]
+        },
+        "selectedSubjects": {
+          "type": "array",
+          "description": "Selected subject codes (max 12)."
+        },
+        "completedChapters": {
+          "type": "array",
+          "description": "Completed chapter IDs (max 200)."
+        },
+        "favoriteChapters": {
+          "type": "array",
+          "description": "Saved favorite chapter IDs (max 200)."
+        },
+        "lastVisitedChapterId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "lastVisitedSubjectId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "board",
+        "medium",
+        "selectedSubjects",
+        "completedChapters",
+        "favoriteChapters",
+        "role",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestResult": {
+      "title": "TestResult",
+      "description": "Immutable completed scorecard for a student online test attempt.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "board": {
+          "type": "string",
+          "enum": ["cbse", "up", "bihar", "mp", "rbse", "maharashtra"]
+        },
+        "medium": {
+          "type": "string",
+          "enum": ["en", "hi"]
+        },
+        "score": {
+          "type": "number"
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "percentage": {
+          "type": "number"
+        },
+        "timeTakenSec": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "studentId",
+        "testId",
+        "testTitle",
+        "subjectId",
+        "board",
+        "medium",
+        "score",
+        "totalQuestions",
+        "percentage",
+        "timeTakenSec",
+        "status",
+        "createdAt"
+      ]
+    },
+    "CmsSubject": {
+      "title": "CmsSubject",
+      "description": "Admin-managed Class 10 subject entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nameEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "nameHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "descriptionEn": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "descriptionHi": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["blue", "green", "orange", "purple"]
+        },
+        "boards": {
+          "type": "array",
+          "description": "Supported board codes (max 10)."
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "nameEn",
+        "nameHi",
+        "descriptionEn",
+        "descriptionHi",
+        "accentColor",
+        "boards",
+        "isPublished",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsChapter": {
+      "title": "CmsChapter",
+      "description": "Admin-managed Class 10 chapter with bilingual notes, PDF note link, and diagram asset link.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chapterNumber": {
+          "type": "number"
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "titleHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "summaryEn": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "summaryHi": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "notesEn": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "notesHi": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "boards": {
+          "type": "array",
+          "description": "Board codes (max 10)."
+        },
+        "pdfNoteUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "diagramUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "diagramCaptionEn": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "diagramCaptionHi": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "subjectId",
+        "chapterNumber",
+        "titleEn",
+        "titleHi",
+        "summaryEn",
+        "summaryHi",
+        "notesEn",
+        "notesHi",
+        "boards",
+        "pdfNoteUrl",
+        "diagramUrl",
+        "diagramCaptionEn",
+        "diagramCaptionHi",
+        "isPublished",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsQuestion": {
+      "title": "CmsQuestion",
+      "description": "Admin-managed Class 10 question and step-by-step answer.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chapterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "qType": {
+          "type": "string",
+          "enum": ["mcq", "vsa", "sa", "la", "fill", "tf"]
+        },
+        "questionEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "questionHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "answerEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "answerHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "optionsEn": {
+          "type": "array",
+          "description": "Up to 6 MCQ choices in English."
+        },
+        "optionsHi": {
+          "type": "array",
+          "description": "Up to 6 MCQ choices in Hindi."
+        },
+        "correctIndex": {
+          "type": "number"
+        },
+        "marks": {
+          "type": "number"
+        },
+        "isImportant": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "chapterId",
+        "subjectId",
+        "qType",
+        "questionEn",
+        "questionHi",
+        "answerEn",
+        "answerHi",
+        "optionsEn",
+        "optionsHi",
+        "correctIndex",
+        "marks",
+        "isImportant",
+        "isPublished",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsTest": {
+      "title": "CmsTest",
+      "description": "Admin-managed online test or board exam practice paper configuration.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "titleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "titleHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "board": {
+          "type": "string",
+          "enum": ["all", "cbse", "up", "bihar", "mp", "rbse", "maharashtra"]
+        },
+        "testType": {
+          "type": "string",
+          "enum": ["chapter", "subject", "mock", "board_paper"]
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "totalMarks": {
+          "type": "number"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "titleEn",
+        "titleHi",
+        "subjectId",
+        "board",
+        "testType",
+        "durationMinutes",
+        "totalMarks",
+        "isPublished",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BoardSyllabus": {
+      "title": "BoardSyllabus",
+      "description": "Admin-managed Class 10 board syllabus notice and exam blueprint.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nameEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "nameHi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "academicYear": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "examPatternEn": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "examPatternHi": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "nameEn",
+        "nameHi",
+        "academicYear",
+        "examPatternEn",
+        "examPatternHi",
+        "isPublished",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted RBAC registry of authorized CMS administrators.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Private student profile documents (owner-only and admin access)."
+    },
+    "/testResults/{resultId}": {
+      "schema": { "$ref": "#/entities/TestResult" },
+      "description": "Immutable student test scorecards scoped by studentId."
+    },
+    "/cmsSubjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/CmsSubject" },
+      "description": "Published Class 10 subjects managed via the Admin Panel."
+    },
+    "/cmsChapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/CmsChapter" },
+      "description": "Published Class 10 chapters, PDF note links, and diagram URLs managed via the Admin Panel."
+    },
+    "/cmsQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/CmsQuestion" },
+      "description": "Published Class 10 Q&As and MCQs managed via the Admin Panel."
+    },
+    "/cmsTests/{testId}": {
+      "schema": { "$ref": "#/entities/CmsTest" },
+      "description": "Published online test configurations managed via the Admin Panel."
+    },
+    "/boardSyllabi/{boardId}": {
+      "schema": { "$ref": "#/entities/BoardSyllabus" },
+      "description": "Board syllabus blueprints and announcements managed via the Admin Panel."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin UID registry for role-based access control."
+    }
+  }
+}

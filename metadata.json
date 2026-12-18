@@ -1,0 +1,6 @@
+{
+  "name": "VidyaSetu 10 — Class 10 Complete Study",
+  "description": "Complete bilingual (Hindi & English) Class 10 smart learning web app for CBSE, NCERT, and Indian State Boards with chapter notes, step-by-step solutions, interactive diagrams, timed tests, student dashboard, and Admin CMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,12 @@
+{
+  "projectId": "online-physiotherapist",
+  "appId": "1:24551099129:web:f4af77d64112453bfcf028",
+  "apiKey": "AIzaSyAJu6H8kYK4rLCa6juJDt1nNLdVtKFljfo",
+  "authDomain": "online-physiotherapist.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-c48b8774-89b9-4536-9a9f-c02bb5e96c08",
+  "storageBucket": "online-physiotherapist.firebasestorage.app",
+  "messagingSenderId": "24551099129",
+  "measurementId": "",
+  "oAuthClientId": "24551099129-p8nccg2g3s6fuq4cp9g35nuvo9b4u17q.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}

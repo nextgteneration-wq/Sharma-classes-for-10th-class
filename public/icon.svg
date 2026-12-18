@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="shieldBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="goldCap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDE047"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="freeGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#shieldBg)"/>
+  <path d="M256 44L420 104V242C420 342 350 426 256 462C162 426 92 342 92 242V104L256 44Z" fill="#0F172A" fill-opacity="0.16" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="6"/>
+  <!-- Golden Graduation Cap -->
+  <polygon points="256,84 374,132 256,180 138,132" fill="url(#goldCap)"/>
+  <path d="M188 158V194C188 214 218 228 256 228C294 228 324 214 324 194V158L256 186L188 158Z" fill="#FEF08A"/>
+  <path d="M364 138V198" stroke="#FDE047" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="364" cy="206" r="10" fill="#FDE047"/>
+  <!-- Crisp Open Textbook -->
+  <path d="M136 244C136 232 146 224 160 224H236C248 224 256 232 256 244V352C256 342 246 336 234 336H160C146 336 136 344 136 356V244Z" fill="#FFFFFF"/>
+  <path d="M376 244C376 232 366 224 352 224H276C264 224 256 232 256 244V352C256 342 266 336 278 336H352C366 336 376 344 376 356V244Z" fill="#DBEAFE"/>
+  <rect x="160" y="256" width="70" height="12" rx="6" fill="#2563EB"/>
+  <rect x="160" y="282" width="56" height="10" rx="5" fill="#93C5FD"/>
+  <rect x="282" y="256" width="70" height="12" rx="6" fill="#2563EB"/>
+  <rect x="282" y="282" width="56" height="10" rx="5" fill="#93C5FD"/>
+  <!-- 10th FREE Badge -->
+  <rect x="150" y="366" width="212" height="68" rx="34" fill="url(#freeGreen)" stroke="#FFFFFF" stroke-width="6"/>
+  <text x="256" y="411" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="34" fill="#FFFFFF">10th · FREE</text>
+</svg>

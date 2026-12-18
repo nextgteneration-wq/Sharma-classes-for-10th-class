@@ -1,0 +1,467 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidShortId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        (request.auth.token.email is string && request.auth.token.email.lower() == 'bijnor10@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidBoard(board) {
+      return board in ['cbse', 'up', 'bihar', 'mp', 'rbse', 'maharashtra'];
+    }
+
+    function isValidMedium(medium) {
+      return medium in ['en', 'hi'];
+    }
+
+    function isValidStringArray(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'board', 'medium',
+          'selectedSubjects', 'completedChapters', 'favoriteChapters',
+          'role', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'board', 'medium',
+          'selectedSubjects', 'completedChapters', 'favoriteChapters',
+          'lastVisitedChapterId', 'lastVisitedSubjectId',
+          'role', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && isValidBoard(data.board)
+        && isValidMedium(data.medium)
+        && isValidStringArray(data.selectedSubjects, 12)
+        && isValidStringArray(data.completedChapters, 200)
+        && isValidStringArray(data.favoriteChapters, 200)
+        && (!('lastVisitedChapterId' in data) || (data.lastVisitedChapterId is string && data.lastVisitedChapterId.size() <= 128))
+        && (!('lastVisitedSubjectId' in data) || (data.lastVisitedSubjectId is string && data.lastVisitedSubjectId.size() <= 128))
+        && data.role in ['student', 'admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestResult(data) {
+      return data.keys().hasAll([
+          'id', 'studentId', 'testId', 'testTitle', 'subjectId',
+          'board', 'medium', 'score', 'totalQuestions', 'percentage',
+          'timeTakenSec', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'studentId', 'testId', 'testTitle', 'subjectId',
+          'board', 'medium', 'score', 'totalQuestions', 'percentage',
+          'timeTakenSec', 'status', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.studentId)
+        && isValidId(data.testId)
+        && data.testTitle is string && data.testTitle.size() >= 1 && data.testTitle.size() <= 200
+        && isValidShortId(data.subjectId)
+        && isValidBoard(data.board)
+        && isValidMedium(data.medium)
+        && data.score is number && data.score >= 0 && data.score <= 500
+        && data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 500
+        && data.score <= data.totalQuestions
+        && data.percentage is number && data.percentage >= 0 && data.percentage <= 100
+        && data.timeTakenSec is number && data.timeTakenSec >= 0 && data.timeTakenSec <= 18000
+        && data.status == 'completed'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCmsSubject(data) {
+      return data.keys().hasAll([
+          'id', 'nameEn', 'nameHi', 'descriptionEn', 'descriptionHi',
+          'accentColor', 'boards', 'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'nameEn', 'nameHi', 'descriptionEn', 'descriptionHi',
+          'accentColor', 'boards', 'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidShortId(data.id)
+        && data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 120
+        && data.nameHi is string && data.nameHi.size() >= 1 && data.nameHi.size() <= 120
+        && data.descriptionEn is string && data.descriptionEn.size() <= 500
+        && data.descriptionHi is string && data.descriptionHi.size() <= 500
+        && data.accentColor in ['blue', 'green', 'orange', 'purple']
+        && isValidStringArray(data.boards, 10)
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsChapter(data) {
+      return data.keys().hasAll([
+          'id', 'subjectId', 'chapterNumber', 'titleEn', 'titleHi',
+          'summaryEn', 'summaryHi', 'notesEn', 'notesHi', 'boards',
+          'pdfNoteUrl', 'diagramUrl', 'diagramCaptionEn', 'diagramCaptionHi',
+          'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'subjectId', 'chapterNumber', 'titleEn', 'titleHi',
+          'summaryEn', 'summaryHi', 'notesEn', 'notesHi', 'boards',
+          'pdfNoteUrl', 'diagramUrl', 'diagramCaptionEn', 'diagramCaptionHi',
+          'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidShortId(data.subjectId)
+        && data.chapterNumber is number && data.chapterNumber >= 1 && data.chapterNumber <= 50
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 180
+        && data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 180
+        && data.summaryEn is string && data.summaryEn.size() <= 1000
+        && data.summaryHi is string && data.summaryHi.size() <= 1000
+        && data.notesEn is string && data.notesEn.size() <= 12000
+        && data.notesHi is string && data.notesHi.size() <= 12000
+        && isValidStringArray(data.boards, 10)
+        && data.pdfNoteUrl is string && data.pdfNoteUrl.size() <= 500
+        && data.diagramUrl is string && data.diagramUrl.size() <= 500
+        && data.diagramCaptionEn is string && data.diagramCaptionEn.size() <= 300
+        && data.diagramCaptionHi is string && data.diagramCaptionHi.size() <= 300
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsQuestion(data) {
+      return data.keys().hasAll([
+          'id', 'chapterId', 'subjectId', 'qType', 'questionEn', 'questionHi',
+          'answerEn', 'answerHi', 'optionsEn', 'optionsHi', 'correctIndex',
+          'marks', 'isImportant', 'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'chapterId', 'subjectId', 'qType', 'questionEn', 'questionHi',
+          'answerEn', 'answerHi', 'optionsEn', 'optionsHi', 'correctIndex',
+          'marks', 'isImportant', 'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.chapterId)
+        && isValidShortId(data.subjectId)
+        && data.qType in ['mcq', 'vsa', 'sa', 'la', 'fill', 'tf']
+        && data.questionEn is string && data.questionEn.size() >= 1 && data.questionEn.size() <= 1500
+        && data.questionHi is string && data.questionHi.size() >= 1 && data.questionHi.size() <= 1500
+        && data.answerEn is string && data.answerEn.size() >= 1 && data.answerEn.size() <= 4000
+        && data.answerHi is string && data.answerHi.size() >= 1 && data.answerHi.size() <= 4000
+        && isValidStringArray(data.optionsEn, 6)
+        && isValidStringArray(data.optionsHi, 6)
+        && data.correctIndex is number && data.correctIndex >= -1 && data.correctIndex <= 5
+        && data.marks is number && data.marks >= 1 && data.marks <= 20
+        && data.isImportant is bool
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsTest(data) {
+      return data.keys().hasAll([
+          'id', 'titleEn', 'titleHi', 'subjectId', 'board', 'testType',
+          'durationMinutes', 'totalMarks', 'isPublished', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'titleEn', 'titleHi', 'subjectId', 'board', 'testType',
+          'durationMinutes', 'totalMarks', 'isPublished', 'updatedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 180
+        && data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 180
+        && isValidShortId(data.subjectId)
+        && data.board in ['all', 'cbse', 'up', 'bihar', 'mp', 'rbse', 'maharashtra']
+        && data.testType in ['chapter', 'subject', 'mock', 'board_paper']
+        && data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 180
+        && data.totalMarks is number && data.totalMarks >= 5 && data.totalMarks <= 100
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBoardSyllabus(data) {
+      return data.keys().hasAll([
+          'id', 'nameEn', 'nameHi', 'academicYear', 'examPatternEn',
+          'examPatternHi', 'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'nameEn', 'nameHi', 'academicYear', 'examPatternEn',
+          'examPatternHi', 'isPublished', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidShortId(data.id)
+        && data.nameEn is string && data.nameEn.size() >= 1 && data.nameEn.size() <= 150
+        && data.nameHi is string && data.nameHi.size() >= 1 && data.nameHi.size() <= 150
+        && data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 20
+        && data.examPatternEn is string && data.examPatternEn.size() <= 1000
+        && data.examPatternHi is string && data.examPatternHi.size() <= 1000
+        && data.isPublished is bool
+        && isValidId(data.updatedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Students (PII isolated to owner or admin)
+    match /students/{studentId} {
+      allow get: if isSignedIn() && isValidId(studentId) && (isOwner(studentId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(studentId)
+        && isOwner(studentId)
+        && isValidStudent(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().role == 'student'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(studentId)
+        && isValidStudent(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(studentId)
+            && incoming().role == existing().role
+            && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'board', 'medium', 'selectedSubjects', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['completedChapters', 'favoriteChapters', 'lastVisitedChapterId', 'lastVisitedSubjectId', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'board', 'medium', 'selectedSubjects', 'completedChapters', 'favoriteChapters', 'lastVisitedChapterId', 'lastVisitedSubjectId', 'updatedAt'])
+            )
+          )
+        );
+
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    // 2. Test Results (Immutable completed scorecards)
+    match /testResults/{resultId} {
+      allow get: if isSignedIn() && isValidId(resultId) && (existing().studentId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.studentId == request.auth.uid || isAdmin());
+
+      allow create: if isVerified()
+        && isValidId(resultId)
+        && isValidTestResult(incoming())
+        && incoming().id == resultId
+        && incoming().studentId == request.auth.uid
+        && incoming().status == 'completed'
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(resultId);
+    }
+
+    // 3. CMS Subjects
+    match /cmsSubjects/{subjectId} {
+      allow get: if isValidShortId(subjectId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidShortId(subjectId)
+        && isValidCmsSubject(incoming())
+        && incoming().id == subjectId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidShortId(subjectId)
+        && isValidCmsSubject(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameEn', 'nameHi', 'descriptionEn', 'descriptionHi',
+          'accentColor', 'boards', 'isPublished', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidShortId(subjectId);
+    }
+
+    // 4. CMS Chapters
+    match /cmsChapters/{chapterId} {
+      allow get: if isValidId(chapterId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(chapterId)
+        && isValidCmsChapter(incoming())
+        && incoming().id == chapterId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(chapterId)
+        && isValidCmsChapter(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'subjectId', 'chapterNumber', 'titleEn', 'titleHi',
+          'summaryEn', 'summaryHi', 'notesEn', 'notesHi', 'boards',
+          'pdfNoteUrl', 'diagramUrl', 'diagramCaptionEn', 'diagramCaptionHi',
+          'isPublished', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(chapterId);
+    }
+
+    // 5. CMS Questions
+    match /cmsQuestions/{questionId} {
+      allow get: if isValidId(questionId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(questionId)
+        && isValidCmsQuestion(incoming())
+        && incoming().id == questionId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(questionId)
+        && isValidCmsQuestion(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'chapterId', 'subjectId', 'qType', 'questionEn', 'questionHi',
+          'answerEn', 'answerHi', 'optionsEn', 'optionsHi', 'correctIndex',
+          'marks', 'isImportant', 'isPublished', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(questionId);
+    }
+
+    // 6. CMS Tests
+    match /cmsTests/{testId} {
+      allow get: if isValidId(testId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(testId)
+        && isValidCmsTest(incoming())
+        && incoming().id == testId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(testId)
+        && isValidCmsTest(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleHi', 'subjectId', 'board', 'testType',
+          'durationMinutes', 'totalMarks', 'isPublished', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(testId);
+    }
+
+    // 7. Board Syllabi
+    match /boardSyllabi/{boardId} {
+      allow get: if isValidShortId(boardId) && (existing().isPublished == true || isAdmin());
+      allow list: if resource.data.isPublished == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidShortId(boardId)
+        && isValidBoardSyllabus(incoming())
+        && incoming().id == boardId
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidShortId(boardId)
+        && isValidBoardSyllabus(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameEn', 'nameHi', 'academicYear', 'examPatternEn',
+          'examPatternHi', 'isPublished', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidShortId(boardId);
+    }
+
+    // 8. Trusted Admins Registry
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminId)
+        && isValidAdminRecord(incoming())
+        && incoming().uid == adminId
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}
